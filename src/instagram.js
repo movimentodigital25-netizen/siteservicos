@@ -105,9 +105,10 @@ function intencao(texto) {
   if (tem(t, 'como funciona', 'o que e', 'ia')) return 'COMO';
   if (tem(t, 'so materno', 'outra area', 'outro nicho')) return 'OUTRA_AREA';
   if (tem(t, 'exemplo', 'exemplos', 'case', 'cases', 'cliente', 'clientes')) return 'CASES';
-  if (tem(t, 'falar com a tati', 'tati', 'humano', 'atendente', 'ja sou cliente')) return 'HUMANO';
+  if (tem(t, 'falar com a tati', 'falar com voce', 'humano', 'atendente', 'ja sou cliente')) return 'HUMANO';
   // só um cumprimento ("oi", "oii", "olá", "bom dia", "menu"): mostra o menu de novo
-  if (/^(o+i+e*|ola+|oie+|opa|hey|hello|menu|inicio|bom dia|boa tarde|boa noite|tudo bem|td bem)[\s!?.,:)]*$/.test(t)) return 'MENU';
+  const SAUDACAO = '(o+i+e*|ola+|oie+|opa|hey|hello|menu|inicio|bom dia|boa tarde|boa noite|tudo bem|td bem|tati|tatiana|tudo bom|como vai)';
+  if (new RegExp(`^${SAUDACAO}([\\s!?.,:)]+${SAUDACAO})*[\\s!?.,:)]*$`).test(t)) return 'MENU';
   return null;
 }
 

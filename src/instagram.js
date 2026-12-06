@@ -7,7 +7,7 @@ const API = env => (env.IG_API_BASE || BASE) + '/v23.0'; // IG_API_BASE só para
 const SITE = 'https://ia.movimentodigitalmaterno.com.br';
 const WHATSAPP = 'https://wa.me/5516999751735';
 const HORA = 3600 * 1000;
-const PDF_RAIOX = SITE + '/materiais/raio-x.pdf'; // trocar o arquivo em public/materiais/ quando a Tati mandar o PDF
+const PDF_RAIOX = SITE + '/materiais/raio-x.pdf'; 
 
 const TABELAS = [
   `CREATE TABLE IF NOT EXISTS ig_contatos (igsid TEXT PRIMARY KEY, username TEXT, nome TEXT, area TEXT, origem TEXT,
@@ -42,7 +42,7 @@ const T = {
   pagamento: 'Dá pra pagar no Pix, no cartão, parcelado ou com entrada + parcelas. Eu monto a proposta junto com você, tá?',
   outraArea: 'Nosso foco é o materno-infantil, mas a gente atende outras áreas também, sim! Me conta do seu negócio que eu te falo.',
   cases: 'Já entregamos apps como o "Mãe, e agora?" e o "Meu Prematuro", que tão lá nas lojas, e hoje são mais de 20 clientes ativas no nicho. Os feedbacks delas tão no destaque do perfil, dá uma olhada!',
-  raioX: c => `${ola(c)} Tá aqui o seu Raio-X 👇\n${PDF_RAIOX}\nDepois que você ler, me conta: qual ponto você vai colocar em prática primeiro?`,
+  raioX: c => `${ola(c)} Tá aqui o seu Raio-X 👇\n${PDF_RAIOX}\nLeva uns 30 minutinhos. Depois que você fizer, me conta aqui qual foi o seu maior vazamento, tá? Eu leio e te digo por onde começar.`,
   lembrete: c => `${c.nome || 'Oii'}, passando aqui rapidinho! O link do diagnóstico continua aqui pra você. Em 3 minutinhos eu já consigo te mostrar o que ajustar pro seu método chegar na mãe do jeito certo.`
 };
 

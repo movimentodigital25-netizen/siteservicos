@@ -3,7 +3,10 @@
 // manda o lembrete de 20 h pelo cron e renova o token sozinho.
 
 const BASE = 'https://graph.instagram.com';
-const API = env => (env.IG_API_BASE || BASE) + '/v23.0'; // IG_API_BASE só para testes locais
+const BASE_FB = 'https://graph.facebook.com';
+const IG_ID = '17841400095420627'; // @movimentodigitalmaterno
+// token do login do Instagram começa com "IG"; token do login unificado/Facebook vai pelo graph.facebook.com
+const base = (env, tk) => env.IG_API_BASE || (String(tk || '').startsWith('IG') ? BASE : BASE_FB);
 const SITE = 'https://ia.movimentodigitalmaterno.com.br';
 const WHATSAPP = 'https://wa.me/5516999751735';
 const HORA = 3600 * 1000;
@@ -84,9 +87,10 @@ const salvarConfig = (env, chave, valor) =>
 const token = async env => (await config(env, 'token')) || env.IG_TOKEN;
 
 async function meta(env, caminho, { method = 'GET', body } = {}) {
-  const r = await fetch(API(env) + caminho, {
+  const tk = await token(env);
+  const r = await fetch(base(env, tk) + '/v23.0' + caminho, {
     method,
-    headers: { Authorization: 'Bearer ' + await token(env), ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    headers: { Authorization: 'Bearer ' + tk, ...(body ? { 'Content-Type': 'application/json' } : {}) },
     body: body ? JSON.stringify(body) : undefined
   });
   const dados = await r.json().catch(() => ({}));
@@ -96,7 +100,7 @@ async function meta(env, caminho, { method = 'GET', body } = {}) {
 
 async function enviar(env, igsid, message) {
   await env.DB.prepare('UPDATE ig_contatos SET bot_em = ? WHERE igsid = ?').bind(Date.now(), igsid).run();
-  return meta(env, '/me/messages', { method: 'POST', body: { recipient: { id: igsid }, message } });
+  return meta(env, `/${IG_ID}/messages`, { method: 'POST', body: { recipient: { id: igsid }, message } });
 }
 const texto = (env, igsid, text) => enviar(env, igsid, { text });
 const comOpcoes = (env, igsid, text, opcoes) =>
@@ -107,10 +111,14 @@ const comBotao = (env, igsid, title, subtitle, botao, url) =>
 async function assinaturaValida(req, corpo, env) {
   if (!env.IG_APP_SECRET) return false;
   const recebida = (req.headers.get('X-Hub-Signature-256') || '').replace('sha256=', '');
-  const chave = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.IG_APP_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  const assinatura = await crypto.subtle.sign('HMAC', chave, new TextEncoder().encode(corpo));
-  const hex = [...new Uint8Array(assinatura)].map(b => b.toString(16).padStart(2, '0')).join('');
-  return hex.length === recebida.length && hex === recebida;
+  for (const segredo of String(env.IG_APP_SECRET).split(',').map(x => x.trim()).filter(Boolean)) {
+    const chave = await crypto.subtle.importKey('raw', new TextEncoder().encode(segredo), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    const assinatura = await crypto.subtle.sign('HMAC', chave, new TextEncoder().encode(corpo));
+    const hex = [...new Uint8Array(assinatura)].map(b => b.toString(16).padStart(2, '0')).join('');
+    if (hex === recebida) return true;
+  }
+  console.log('Assinatura do webhook não confere');
+  return false;
 }
 
 // ---------- contatos ----------
@@ -191,7 +199,7 @@ async function aoComentar(env, v, meuId) {
   await meta(env, `/${v.id}/replies`, { method: 'POST', body: { message: sortear(RESPOSTAS_PUBLICAS) } });
   const { c } = await contato(env, v.from.id, { username: v.from.username, origem: raioX ? 'comentário Raio-X' : 'comentário IA MATERNA' });
   await marcar(env, c.igsid, { bot_em: Date.now() });
-  await meta(env, '/me/messages', { method: 'POST', body: { recipient: { comment_id: v.id }, message: { text: raioX ? T.raioX(c) : T.abertura(c) } } });
+  await meta(env, `/${IG_ID}/messages`, { method: 'POST', body: { recipient: { comment_id: v.id }, message: { text: raioX ? T.raioX(c) : T.abertura(c) } } });
 }
 
 async function aoReceberMensagem(env, m, meuId) {
@@ -263,7 +271,8 @@ export async function rotina(env) {
   }
   // o token dura 60 dias; renova a cada 7
   const renovado = Number(await env.DB.prepare("SELECT atualizado_em FROM ig_config WHERE chave = 'token'").first('atualizado_em')) || 0;
-  if (await token(env) && agora - renovado > 7 * 24 * HORA) {
+  const tk = await token(env);
+  if (tk && tk.startsWith('IG') && agora - renovado > 7 * 24 * HORA) {
     const r = await fetch(`${env.IG_API_BASE || BASE}/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(await token(env))}`);
     const d = await r.json().catch(() => ({}));
     if (r.ok && d.access_token) await salvarConfig(env, 'token', d.access_token);
@@ -275,9 +284,9 @@ export async function rotina(env) {
 // /api/instagram/ativar (painel): liga os avisos da Meta e os botões fixos do direct
 export async function ativar(env) {
   await prepararTabelas(env);
-  const perfil = await meta(env, '/me?fields=user_id,username');
-  const avisos = await meta(env, '/me/subscribed_apps?subscribed_fields=comments,messages,messaging_postbacks', { method: 'POST' });
-  const botoes = await meta(env, '/me/messenger_profile', {
+  const perfil = await meta(env, `/${IG_ID}?fields=username`);
+  const avisos = await meta(env, `/${IG_ID}/subscribed_apps?subscribed_fields=comments,messages,messaging_postbacks`, { method: 'POST' });
+  const botoes = await meta(env, `/${IG_ID}/messenger_profile`, {
     method: 'POST',
     body: { platform: 'instagram', ice_breakers: [{ locale: 'default', call_to_actions: [
       { question: 'Quero um app com o meu método', payload: 'APP' },

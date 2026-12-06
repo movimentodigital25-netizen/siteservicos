@@ -20,29 +20,30 @@ export const prepararTabelas = env => env.DB.batch(TABELAS.map(t => env.DB.prepa
 
 // ---------- textos (os mesmos do documento de automações) ----------
 const sortear = a => a[Math.floor(Math.random() * a.length)];
-const RESPOSTAS_PUBLICAS = ['Te mandei no direct 💬', 'Acabei de te enviar, confere lá na DM.', 'Mandei pra você! Olha o direct.'];
-const ola = c => `Oi${c?.nome ? ', ' + c.nome : ''}!`;
+const RESPOSTAS_PUBLICAS = ['Te mandei no direct 💬', 'Corre no direct que te mandei!', 'Mandei lá, olha seu direct 😉'];
+const ola = c => `Oii${c?.nome ? ', ' + c.nome : ''}!`;
 
+// Textos no jeito da Tati: conversa de WhatsApp, curto, com "tá?", "sabe?", "pra"
 const T = {
-  abertura: c => `${ola(c)} Aqui é a Tati, da Movimento Digital.\nQue bom que você chegou até aqui. A metodologia IA Materna organiza o seu atendimento em 5 etapas: desejo, conversa, venda, cuidado e indicação. Tudo com o seu método no centro.\nQuer ver em qual etapa o seu negócio está hoje? Me responde QUERO aqui que eu te mando.`,
-  diagnostico: 'Perfeito. Separei um diagnóstico rápido, com 10 perguntas, que leva uns 3 minutos.\nCom as suas respostas, eu te mostro o que já está funcionando e o próximo passo que mais faz sentido para o seu momento: secretária de IA, app com o seu método ou site.',
-  area: 'E só pra eu te conhecer melhor: qual é a sua área?',
-  areaOk: 'Anotado! Obrigada 🤍',
-  app: c => `${ola(c)} O app coloca o seu método no celular da mãe: conteúdo, rotina e acompanhamento com a sua marca, publicado na App Store e no Google Play. Fica pronto em cerca de 20 dias.\nPra eu te dizer se o app é o melhor próximo passo pra você, começa pelo diagnóstico.`,
-  secretaria: c => `${ola(c)} A secretária de IA responde as mães no WhatsApp com o seu jeito de falar, tira dúvidas, explica seus serviços e entrega pra você só quem está pronta pra agendar.\nO diagnóstico mostra como ela encaixaria no seu atendimento hoje.`,
-  site: c => `${ola(c)} O site com Google faz a mãe que pesquisa pela sua especialidade na sua cidade te encontrar e já chegar sabendo como você trabalha.\nComeça pelo diagnóstico que eu te mostro o caminho.`,
-  gestao: 'A gestão de redes hoje faz parte de um sistema maior: conteúdo que gera desejo, conversa que vira agenda e cliente que indica. A gente já entregou conteúdo com mais de 1 milhão de alcance para clientes do nicho.\nO diagnóstico mostra onde o seu Instagram entra nesse sistema.',
-  boasVindas: c => `${ola(c)} Aqui é a Movimento Digital. Há 5 anos a gente estrutura o marketing de profissionais do materno-infantil, e hoje coloca o método delas no celular da mãe.\nMe conta o que você veio buscar:`,
-  humano: 'Combinado! Vou te passar pra Tati. Ela responde por aqui em até 1 dia útil, ou, se preferir, no WhatsApp:',
-  padrao: 'Recebi! A Tati te responde por aqui em até 1 dia útil.',
-  preco: 'O investimento depende do que faz sentido pro seu momento. Pra ter uma referência: diagnóstico a partir de R$ 497, secretária de IA a partir de R$ 2.500 de implantação + R$ 397/mês, app a partir de R$ 5.000 e site com Google a partir de R$ 2.500. O diagnóstico mostra qual combinação resolve o seu caso.',
-  prazo: 'O app fica pronto em cerca de 20 dias depois que o seu conteúdo chega pra gente. A secretária de IA e o site têm prazos menores, que eu te passo depois do diagnóstico.',
-  comoFunciona: 'A metodologia IA Materna organiza o seu atendimento em 5 etapas: desejo, conversa, venda, cuidado e indicação. Cada serviço cuida de uma delas, e você escolhe por onde começar.',
-  pagamento: 'Dá pra pagar no Pix, no cartão, parcelado ou com entrada + parcelas. A Tati monta a proposta com você.',
-  outraArea: 'O nosso foco é o materno-infantil, mas também atendemos empresas de outras áreas. Me conta o seu negócio que eu te direciono.',
-  cases: 'Já entregamos apps como o "Mãe, e agora?" e o "Meu Prematuro", publicados nas lojas, e temos mais de 20 clientes ativas no nicho. Os resultados estão no destaque Feedback do perfil.',
-  raioX: c => `${ola(c)} Aqui está o seu Raio-X 👇\n${PDF_RAIOX}\nQuando terminar de ler, me conta aqui qual ponto você quer colocar em prática primeiro.`,
-  lembrete: c => `${c.nome || 'Oi'}, uma coisa que vejo muito em profissionais ${c.area && c.area !== 'Outra' ? 'de ' + c.area.toLowerCase() : 'do materno-infantil'}: o método já é bom, o que falta é ele chegar na mãe do jeito certo, na hora certa. O diagnóstico mostra exatamente onde ajustar.\nLeva 3 minutos.`
+  abertura: c => `${ola(c)} Aqui é a Tati 😊\nVi seu comentário e já separei uma coisa pra você: um diagnóstico rapidinho do seu negócio, que mostra o que já tá funcionando e qual o próximo passo mais certo pra você agora.\nQuer? Me responde QUERO aqui que eu te mando o link, tá?`,
+  diagnostico: 'Aqui tá, ó 👇\nSão 10 perguntinhas, leva uns 3 minutos. Com as suas respostas eu consigo te dizer certinho se o melhor pra você agora é a secretária de IA, o app com o seu método ou o site.',
+  area: 'Ah, e me conta uma coisa: qual a sua área?',
+  areaOk: 'Anotei aqui! Obrigada 🤍',
+  app: c => `${ola(c)} Então, o app é o seu método no celular da mãe, sabe? Seu conteúdo, sua rotina, o acompanhamento, tudo com a sua marca, lá na App Store e no Google Play. Fica pronto em uns 20 dias.\nPra eu te falar se o app é o melhor passo pra você agora, começa pelo diagnóstico, tá?`,
+  secretaria: c => `${ola(c)} A secretária de IA atende as mães no seu WhatsApp do jeitinho que você fala. Ela tira dúvida, explica seus serviços e só te passa quem já tá pronta pra agendar.\nFaz o diagnóstico que eu te mostro como ela encaixa no seu atendimento hoje.`,
+  site: c => `${ola(c)} Com o site e o Google, a mãe que procura a sua especialidade na sua cidade te acha, e já chega sabendo como você trabalha.\nComeça pelo diagnóstico que eu te mostro o caminho, tá?`,
+  gestao: 'A gestão do Instagram hoje faz parte de um sistema maior aqui, sabe? Conteúdo que faz a mãe te querer, conversa que vira agenda e cliente que te indica. A gente já entregou conteúdo com mais de 1 milhão de alcance pra clientes do nicho.\nO diagnóstico mostra onde o seu Instagram entra nisso.',
+  boasVindas: c => `${ola(c)} Aqui é a Tati, da Movimento Digital 😊\nMe conta, o que você veio buscar?`,
+  humano: 'Combinado! Eu mesma te respondo aqui, tá? Se for mais fácil pra você, me chama no WhatsApp:',
+  padrao: 'Recebi! Te respondo aqui assim que eu pegar o celular, tá? 😊',
+  preco: 'Depende do que faz sentido pro seu momento, mas pra você ter uma ideia: diagnóstico a partir de R$ 497, secretária de IA a partir de R$ 2.500 de implantação + R$ 397/mês, app a partir de R$ 5.000 e site com Google a partir de R$ 2.500.\nO diagnóstico me mostra qual combinação resolve o seu caso, aí eu te passo certinho.',
+  prazo: 'O app fica pronto em uns 20 dias depois que o seu conteúdo chega pra gente. Secretária e site são mais rápidos, e eu te passo o prazo certinho depois do diagnóstico.',
+  comoFunciona: 'Funciona assim: a gente organiza o seu atendimento em 5 etapas, desde a mãe te descobrir até ela te indicar pra outra mãe. Cada serviço cuida de uma parte, e você escolhe por onde começar.',
+  pagamento: 'Dá pra pagar no Pix, no cartão, parcelado ou com entrada + parcelas. Eu monto a proposta junto com você, tá?',
+  outraArea: 'Nosso foco é o materno-infantil, mas a gente atende outras áreas também, sim! Me conta do seu negócio que eu te falo.',
+  cases: 'Já entregamos apps como o "Mãe, e agora?" e o "Meu Prematuro", que tão lá nas lojas, e hoje são mais de 20 clientes ativas no nicho. Os feedbacks delas tão no destaque do perfil, dá uma olhada!',
+  raioX: c => `${ola(c)} Tá aqui o seu Raio-X 👇\n${PDF_RAIOX}\nDepois que você ler, me conta: qual ponto você vai colocar em prática primeiro?`,
+  lembrete: c => `${c.nome || 'Oii'}, passando aqui rapidinho! O link do diagnóstico continua aqui pra você. Em 3 minutinhos eu já consigo te mostrar o que ajustar pro seu método chegar na mãe do jeito certo.`
 };
 
 const AREAS = ['Sono', 'Amamentação', 'Pediatria', 'Fono', 'Outra'];
@@ -161,7 +162,7 @@ async function responder(env, c, acao, novo) {
     case 'GESTAO': return mandarDiagnostico(env, c, T.gestao);
     case 'PRECO': return mandarDiagnostico(env, c, T.preco);
     case 'PRAZO': return mandarDiagnostico(env, c, T.prazo);
-    case 'COMO': return comOpcoes(env, c.igsid, T.comoFunciona, [['Quero ver minha etapa', 'DIAGNOSTICO']]);
+    case 'COMO': return comOpcoes(env, c.igsid, T.comoFunciona, [['Quero ver a minha', 'DIAGNOSTICO']]);
     case 'CASES': return mandarDiagnostico(env, c, T.cases);
     case 'PAGAMENTO': await texto(env, c.igsid, T.pagamento); return passarParaTati(env, c);
     case 'OUTRA_AREA': await texto(env, c.igsid, T.outraArea); return passarParaTati(env, c);

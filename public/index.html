@@ -37,7 +37,13 @@ p{margin:0}a{color:inherit}
 .b-v{background:var(--v);color:var(--c);box-shadow:0 14px 30px -16px rgba(104,8,40,.8)}
 .b-o{border:1px solid rgba(247,239,224,.5);color:var(--c)}.b-o:hover{background:rgba(247,239,224,.08)}
 /* topo */
-.tarja{background:var(--n);color:var(--v2);text-align:center;font-size:13.5px;font-weight:600;padding:8px 16px}
+.tarja{background:var(--n);color:var(--v2);font-size:13.5px;font-weight:600;padding:9px 0;overflow:hidden;white-space:nowrap}
+.tarja .trilho{display:inline-flex;animation:letreiro 38s linear infinite}
+.tarja .trilho span{padding:0 28px;display:inline-flex;align-items:center;gap:28px}
+.tarja .trilho span::after{content:'✦';font-size:10px;opacity:.7}
+.tarja:hover .trilho{animation-play-state:paused}
+@keyframes letreiro{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.tarja .trilho{animation:none}}
 nav{position:sticky;top:0;z-index:50;transition:background .35s,box-shadow .35s,padding .35s;padding:20px max(5vw,20px)}
 nav.solid{background:rgba(63,4,22,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:12px max(5vw,20px);box-shadow:0 10px 30px -20px #000}
 .nav-in{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
@@ -210,7 +216,7 @@ footer .logo{font-size:22px}
   <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
 </svg>
 
-<div class="tarja">Abrimos 2 implantações de app por mês</div>
+<div class="tarja" role="note" aria-label="Abrimos 2 implantações de app por mês"><div class="trilho" aria-hidden="true"><span>Abrimos 2 implantações de app por mês</span><span>Abrimos 2 implantações de app por mês</span><span>Abrimos 2 implantações de app por mês</span><span>Abrimos 2 implantações de app por mês</span><span>Abrimos 2 implantações de app por mês</span><span>Abrimos 2 implantações de app por mês</span><span>Abrimos 2 implantações de app por mês</span><span>Abrimos 2 implantações de app por mês</span><span>Abrimos 2 implantações de app por mês</span><span>Abrimos 2 implantações de app por mês</span><span>Abrimos 2 implantações de app por mês</span><span>Abrimos 2 implantações de app por mês</span><span>Abrimos 2 implantações de app por mês</span><span>Abrimos 2 implantações de app por mês</span><span>Abrimos 2 implantações de app por mês</span><span>Abrimos 2 implantações de app por mês</span></div></div>
 <nav id="nav" aria-label="Principal"><div class="nav-in">
   <a class="logo" href="#topo">Movimento <i>Digital</i></a>
   <div class="links"><a href="#metodo">IA Materna</a><a href="#servicos">Serviços</a><a href="#apps">Apps</a><a href="#sobre">Sobre</a><a href="#faq">Dúvidas</a></div>

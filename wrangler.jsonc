@@ -5,6 +5,7 @@
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*", "/webhooks/*", "/r/*"] },
   "routes": [{ "pattern": "ia.movimentodigitalmaterno.com.br", "custom_domain": true }],
   "workers_dev": true,
+  "observability": { "enabled": true },
   "triggers": { "crons": ["0 * * * *"] },
   "d1_databases": [{ "binding": "DB", "database_name": "diagnosticos" }]
 }

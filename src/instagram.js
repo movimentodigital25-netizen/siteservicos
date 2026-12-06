@@ -17,7 +17,8 @@ const TABELAS = [
     criado_em TEXT NOT NULL DEFAULT (datetime('now')), ultima_msg_em INTEGER, bot_em INTEGER, link_enviado_em INTEGER,
     clicou_em INTEGER, lembrete_em INTEGER, pausado_ate INTEGER, precisa_humano INTEGER NOT NULL DEFAULT 0)`,
   `CREATE TABLE IF NOT EXISTS ig_config (chave TEXT PRIMARY KEY, valor TEXT, atualizado_em INTEGER)`,
-  `CREATE TABLE IF NOT EXISTS ig_eventos (id TEXT PRIMARY KEY, em INTEGER)`
+  `CREATE TABLE IF NOT EXISTS ig_eventos (id TEXT PRIMARY KEY, em INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS ig_log (id INTEGER PRIMARY KEY AUTOINCREMENT, em INTEGER, assinatura_ok INTEGER, corpo TEXT)`
 ];
 export const prepararTabelas = env => env.DB.batch(TABELAS.map(t => env.DB.prepare(t)));
 
@@ -235,12 +236,19 @@ export async function webhook(req, env) {
   }
   if (req.method !== 'POST') return new Response('Método não aceito', { status: 405 });
   const corpo = await req.text();
-  if (!await assinaturaValida(req, corpo, env)) return new Response('Assinatura inválida', { status: 401 });
-  let dados; try { dados = JSON.parse(corpo); } catch { return new Response('ok'); }
   await prepararTabelas(env);
+  const assinaturaOk = await assinaturaValida(req, corpo, env);
+  // diário dos avisos da Meta (guarda 7 dias), pra enxergar o que chega
+  await env.DB.prepare('INSERT INTO ig_log (em, assinatura_ok, corpo) VALUES (?, ?, ?)').bind(Date.now(), assinaturaOk ? 1 : 0, corpo.slice(0, 2000)).run().catch(() => {});
+  if (!assinaturaOk) return new Response('Assinatura inválida', { status: 401 });
+  let dados; try { dados = JSON.parse(corpo); } catch { return new Response('ok'); }
   for (const e of dados.entry || []) {
     const meuId = e.id;
-    for (const ch of e.changes || []) if (ch.field === 'comments') await aoComentar(env, ch.value, meuId).catch(err => console.log('comentário', err));
+    for (const ch of e.changes || []) {
+      if (ch.field === 'comments') await aoComentar(env, ch.value, meuId).catch(err => console.log('comentário', err));
+      // alguns avisos de mensagem chegam no formato "changes"
+      if ((ch.field === 'messages' || ch.field === 'messaging_postbacks') && ch.value?.sender) await aoReceberMensagem(env, ch.value, meuId).catch(err => console.log('mensagem', err));
+    }
     for (const m of e.messaging || []) await aoReceberMensagem(env, m, meuId).catch(err => console.log('mensagem', err));
   }
   return new Response('ok');
@@ -279,6 +287,7 @@ export async function rotina(env) {
     else console.log('Falha ao renovar token', JSON.stringify(d));
   }
   await env.DB.prepare('DELETE FROM ig_eventos WHERE em < ?').bind(agora - 7 * 24 * HORA).run();
+  await env.DB.prepare('DELETE FROM ig_log WHERE em < ?').bind(agora - 7 * 24 * HORA).run().catch(() => {});
 }
 
 // /api/instagram/ativar (painel): liga os avisos da Meta e os botões fixos do direct

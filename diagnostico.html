@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnóstico IA Materna | Movimento Digital</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;--v:#680828;--v2:#3f0416;--v3:#520620;--i:#101058;--c:#F7EFE0;--c2:#EFE3CF;--n:#E3B9AE;--ink:#1E1A1D;--soft:#5d5155;--serif:'Playfair Display',Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 90% at 15% 10%,var(--v) 0%,var(--v3) 45%,var(--v2) 100%);color:var(--c);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+.glow{position:fixed;border-radius:50%;filter:blur(90px);opacity:.5;pointer-events:none;width:520px;height:520px;background:var(--i);right:-160px;top:-120px;animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(-60px,60px) scale(1.1)}}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px max(5vw,20px);position:relative}
+.logo{font-family:var(--serif);font-size:22px;color:var(--c);text-decoration:none}.logo i{color:var(--n)}
+.count{font-size:14px;color:rgba(247,239,224,.7)}
+.prog{height:3px;background:rgba(247,239,224,.15);position:relative}.prog span{position:absolute;left:0;top:0;bottom:0;background:var(--n);transition:width .5s cubic-bezier(.2,.7,.2,1)}
+main{flex:1;display:grid;place-items:center;padding:clamp(32px,6vw,80px) max(5vw,20px);position:relative}
+form{width:100%;max-width:680px}
+.step{display:none;animation:in .6s cubic-bezier(.2,.7,.2,1)}
+.step.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(24px)}}
+.n{font-size:14px;color:var(--n);font-weight:600;margin-bottom:12px}
+h1,h2{font-family:var(--serif);font-weight:600;line-height:1.12;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(36px,5.4vw,58px)}h2{font-size:clamp(27px,3.8vw,40px)}
+h1 em,h2 em{color:var(--n)}
+.hint{color:rgba(247,239,224,.75);margin:0 0 28px;font-size:16.5px}
+input[type=text],input[type=tel],textarea{width:100%;background:transparent;border:0;border-bottom:1.5px solid rgba(247,239,224,.4);color:var(--c);font:inherit;font-size:clamp(20px,2.6vw,26px);padding:12px 2px;outline:none;transition:border-color .25s}
+input:focus{border-color:var(--n)}input::placeholder{color:rgba(247,239,224,.35)}
+.opts{display:grid;gap:12px}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
+.opt label{display:flex;align-items:center;gap:14px;min-height:56px;padding:14px 18px;border:1px solid rgba(247,239,224,.25);border-radius:16px;background:rgba(247,239,224,.04);cursor:pointer;transition:all .25s}
+.opt label:hover{border-color:var(--n);background:rgba(247,239,224,.08)}
+.opt .k{width:28px;height:28px;border-radius:8px;border:1px solid rgba(247,239,224,.4);display:grid;place-items:center;font-size:13px;font-weight:600;flex:none;transition:all .25s}
+.opt input:checked+label{border-color:var(--n);background:rgba(227,185,174,.14)}
+.opt input:checked+label .k{background:var(--n);color:var(--v2);border-color:var(--n)}
+.opt input:focus-visible+label{outline:2px solid var(--n);outline-offset:3px}
+.nav{display:flex;align-items:center;gap:16px;margin-top:34px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:14px 28px;border-radius:999px;border:0;font:inherit;font-weight:600;font-size:16px;cursor:pointer;background:var(--c);color:var(--v);transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}.btn:focus-visible{outline:3px solid var(--n);outline-offset:3px}
+.btn[disabled]{opacity:.6;cursor:wait}
+.back{background:none;border:0;color:rgba(247,239,224,.7);font:inherit;font-size:15px;cursor:pointer;min-height:44px;padding:0 6px}
+.back:hover{color:var(--c)}
+.enter{font-size:13px;color:rgba(247,239,224,.55)}
+.err{color:#ffd3c8;font-size:14.5px;margin-top:12px;min-height:22px}
+.lgpd{display:flex;gap:12px;align-items:flex-start;margin-top:22px;font-size:14px;color:rgba(247,239,224,.75)}
+.lgpd input{width:20px;height:20px;margin-top:2px;accent-color:var(--n);flex:none}
+.done{text-align:center}.done .ico{width:72px;height:72px;border-radius:50%;background:var(--n);display:grid;place-items:center;margin:0 auto 26px}
+.done svg{width:32px;height:32px;color:var(--v2)}
+@media(prefers-reduced-motion:reduce){.glow,.step{animation:none}}
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<header><a class="logo" href="index.html">Movimento <i>Digital</i></a><span class="count" id="count"></span></header>
+<div class="prog"><span id="bar" style="width:0"></span></div>
+<main>
+<form id="f" novalidate></form>
+</main>
+<script>
+{
+  const steps = [
+    { id:'intro', intro:true, title:'Diagnóstico <em>IA Materna</em>', hint:'São 10 perguntas rápidas sobre o seu atendimento. Com elas, a Tati chega ao diagnóstico já sabendo onde olhar.' },
+    { id:'nome', type:'text', title:'Como você se chama?', ph:'Seu nome completo', req:true },
+    { id:'whatsapp', type:'tel', title:'Qual é o seu WhatsApp?', hint:'É por ele que a Tati vai te chamar para marcar o diagnóstico.', ph:'(00) 00000-0000', req:true },
+    { id:'instagram', type:'text', title:'E o seu @ do Instagram?', ph:'@seuperfil' },
+    { id:'especialidade', type:'radio', title:'Qual é a sua área?', opts:['Consultoria do sono','Pediatria','Educação parental','Consultoria de amamentação','Fonoaudiologia','Outra área'], req:true },
+    { id:'metodo', type:'radio', title:'Você já tem um método com nome e etapas?', opts:['Sim, já tenho','Está em construção','Ainda não'], req:true },
+    { id:'origem', type:'radio', title:'Como as mães chegam até você hoje?', opts:['Instagram orgânico','Anúncios','Indicação','Outro caminho'], req:true },
+    { id:'trava', type:'radio', title:'Onde a venda mais trava hoje?', opts:['Demoro a responder as mensagens','Minha proposta não é clara','Cobrança e pagamentos','Acompanhamento e retenção','Pouca procura'], req:true },
+    { id:'prioridade', type:'radio', title:'O que você quer implantar primeiro?', opts:['Secretária IA','App com o meu método','Caminho Completo','Ainda não sei'], req:true },
+    { id:'investimento', type:'radio', title:'Quanto você pretende investir para estruturar isso nos próximos 3 meses?', opts:['Até R$ 3 mil','De R$ 3 mil a R$ 7 mil','De R$ 7 mil a R$ 12 mil','Acima de R$ 12 mil'], req:true },
+    { id:'periodo', type:'radio', title:'Qual o melhor período para o diagnóstico?', opts:['Manhã','Tarde','Noite'], req:true, last:true },
+    { id:'fim', done:true }
+  ];
+  const f = document.getElementById('f'), bar = document.getElementById('bar'), cnt = document.getElementById('count');
+  const keys = 'ABCDEF';
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const qs = steps.filter(s => s.type);
+  f.innerHTML = steps.map((s, i) => {
+    if (s.intro) return `<section class="step" data-i="${i}"><h1>${s.title}</h1><p class="hint">${s.hint}</p><div class="nav"><button type="button" class="btn next">Começar</button><span class="enter">leva uns 2 minutos</span></div></section>`;
+    if (s.done) return `<section class="step done" data-i="${i}"><div class="ico"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h2>Recebemos as suas respostas!</h2><p class="hint">Em até 1 dia útil a Tati te chama no WhatsApp para marcar o seu diagnóstico.</p><div class="nav" style="justify-content:center"><a class="btn" href="index.html" style="text-decoration:none">Voltar ao site</a></div></section>`;
+    const n = qs.indexOf(s) + 1;
+    let field = '';
+    if (s.type === 'radio') field = `<div class="opts" role="radiogroup" aria-label="${esc(s.title)}">` + s.opts.map((o, k) => `<div class="opt"><input type="radio" name="${s.id}" id="${s.id}${k}" value="${esc(o)}"><label for="${s.id}${k}"><span class="k">${keys[k]}</span>${esc(o)}</label></div>`).join('') + `</div>`;
+    else field = `<input type="${s.type}" name="${s.id}" id="${s.id}" placeholder="${esc(s.ph||'')}" autocomplete="${s.id==='nome'?'name':s.id==='whatsapp'?'tel':'off'}" aria-label="${esc(s.title)}">`;
+    const lg = s.last ? `<label class="lgpd"><input type="checkbox" name="consent" id="consent"><span>Autorizo a Movimento Digital a usar estas informações para entrar em contato sobre o diagnóstico, conforme a LGPD.</span></label>` : '';
+    return `<section class="step" data-i="${i}"><div class="n">${n} de ${qs.length}</div><h2><label for="${s.type==='radio'?s.id+'0':s.id}">${esc(s.title)}</label></h2>${s.hint?`<p class="hint">${esc(s.hint)}</p>`:''}${field}${lg}<p class="err" aria-live="polite"></p><div class="nav"><button type="button" class="btn next">${s.last?'Enviar respostas':'Continuar'}</button><button type="button" class="back">Voltar</button>${s.type!=='radio'?'<span class="enter">ou aperte Enter</span>':''}</div></section>`;
+  }).join('');
+  const secs = [...f.querySelectorAll('.step')];
+  let cur = 0;
+  const show = i => {
+    secs[cur].classList.remove('on'); cur = i; secs[cur].classList.add('on');
+    const s = steps[cur], n = s.type ? qs.indexOf(s) + 1 : (s.done ? qs.length : 0);
+    bar.style.width = (n / qs.length * 100) + '%';
+    cnt.textContent = s.type ? `${n} de ${qs.length}` : '';
+    const inp = secs[cur].querySelector('input[type=text],input[type=tel]'); if (inp) setTimeout(() => inp.focus(), 250);
+  };
+  const val = s => { if (s.type === 'radio') { const c = f.querySelector(`input[name="${s.id}"]:checked`); return c ? c.value : ''; } return f.elements[s.id].value.trim(); };
+  const check = () => {
+    const s = steps[cur], err = secs[cur].querySelector('.err'); if (!s.type) return true;
+    const v = val(s); let m = '';
+    if (s.req && !v) m = s.type === 'radio' ? 'Escolha uma opção para continuar.' : 'Preencha para continuar.';
+    else if (s.id === 'whatsapp' && v.replace(/\D/g,'').length < 10) m = 'Confira o número com DDD.';
+    else if (s.last && !document.getElementById('consent').checked) m = 'Marque a autorização para enviar.';
+    err.textContent = m; return !m;
+  };
+  const send = async btn => {
+    const data = {}; qs.forEach(s => data[s.id] = val(s));
+    btn.disabled = true; btn.textContent = 'Enviando...';
+    // Na prévia do Claude não existe servidor: simula o envio
+    if (/claude|usercontent/.test(location.hostname) || location.protocol === 'file:') { show(secs.length - 1); return; }
+    try {
+      const r = await fetch('/api/diagnostico', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data) });
+      if (!r.ok) throw new Error();
+      show(secs.length - 1);
+    } catch (e) {
+      btn.disabled = false; btn.textContent = 'Enviar respostas';
+      secs[cur].querySelector('.err').textContent = 'Não conseguimos enviar agora. Tente de novo em instantes.';
+    }
+  };
+  f.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.classList.contains('back')) { if (cur > 0) show(cur - 1); return; }
+    if (b.classList.contains('next')) { if (!check()) return; if (steps[cur].last) send(b); else show(cur + 1); }
+  });
+  f.addEventListener('change', e => {
+    if (e.target.type === 'radio' && !steps[cur].last) setTimeout(() => { if (check()) show(cur + 1); }, 320);
+  });
+  f.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'checkbox') { e.preventDefault(); secs[cur].querySelector('.next').click(); }
+  });
+  f.addEventListener('submit', e => e.preventDefault());
+  show(0);
+}
+</script>
+</body>
+</html>

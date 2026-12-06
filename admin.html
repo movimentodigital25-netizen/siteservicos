@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Respostas do diagnóstico | Movimento Digital</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;--v:#680828;--i:#101058;--c:#F7EFE0;--c2:#EFE3CF;--n:#E3B9AE;--ink:#1E1A1D;--soft:#5d5155;--serif:'Playfair Display',Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--c);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+header{background:var(--v);color:var(--c);padding:22px max(4vw,18px);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+h1{font-family:var(--serif);font-weight:600;font-size:26px;margin:0}
+main{padding:28px max(4vw,18px);max-width:1400px;margin:0 auto}
+.login{max-width:380px;margin:12vh auto;background:#fff;border-radius:20px;padding:32px;box-shadow:0 20px 50px rgba(104,8,40,.12)}
+.login h2{font-family:var(--serif);margin:0 0 8px}.login p{color:var(--soft);margin:0 0 20px}
+input,select{font:inherit;padding:11px 14px;border-radius:12px;border:1px solid #d9c9b6;background:#fff;color:var(--ink);min-height:44px}
+.login input{width:100%;margin-bottom:14px}
+.btn{font:inherit;font-weight:600;border:0;border-radius:999px;padding:11px 20px;min-height:44px;background:var(--v);color:var(--c);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--c);border:1px solid rgba(247,239,224,.5)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:24px}
+.stat{background:#fff;border-radius:16px;padding:18px}.stat b{display:block;font-family:var(--serif);font-size:30px;color:var(--v);font-variant-numeric:tabular-nums}.stat span{color:var(--soft);font-size:13px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.tools input{flex:1 1 220px}
+.wrap{overflow-x:auto;background:#fff;border-radius:16px}
+table{border-collapse:collapse;width:100%;min-width:1100px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid #f0e6d8;vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--soft);background:#fbf6ee;position:sticky;top:0}
+td.n{font-weight:600}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12.5px;background:var(--c2)}
+.hot{background:var(--i);color:#fff}
+a.wa{color:var(--v);font-weight:600}
+.err{color:#a3122f;min-height:20px}
+.empty{padding:40px;text-align:center;color:var(--soft)}
+</style>
+</head>
+<body>
+<header><h1>Respostas do diagnóstico</h1><div id="hb"></div></header>
+<main id="app"></main>
+<script>
+{
+  const app = document.getElementById('app'), hb = document.getElementById('hb');
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const STATUS = ['novo','contatada','agendada','fechou','não fechou'];
+  let key = sessionStorage.getItem('mdk') || '', rows = [], q = '', fs = '';
+  const api = (m, body) => fetch('/api/respostas', { method:m, headers:{ Authorization:'Bearer ' + key, 'Content-Type':'application/json' }, body: body && JSON.stringify(body) });
+
+  const login = msg => {
+    hb.innerHTML = '';
+    app.innerHTML = `<form class="login" id="lf"><h2>Entrar</h2><p>Digite a senha do painel.</p><input type="password" id="pw" autocomplete="current-password" aria-label="Senha"><p class="err">${esc(msg||'')}</p><button class="btn">Ver respostas</button></form>`;
+    document.getElementById('lf').onsubmit = e => { e.preventDefault(); key = document.getElementById('pw').value; load(); };
+  };
+  const load = async () => {
+    try {
+      const r = await api('GET');
+      if (r.status === 401) { sessionStorage.removeItem('mdk'); return login('Senha incorreta.'); }
+      rows = await r.json(); sessionStorage.setItem('mdk', key); render();
+    } catch { login('Não consegui carregar. Confira a conexão.'); }
+  };
+  const fmt = d => { const x = new Date(d.replace(' ', 'T') + 'Z'); return x.toLocaleDateString('pt-BR') + ' ' + x.toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'}); };
+  const csv = () => {
+    const cols = ['criado_em','nome','whatsapp','instagram','especialidade','metodo','origem','trava','prioridade','investimento','periodo','status'];
+    const lines = [cols.join(';')].concat(rows.map(r => cols.map(c => '"' + String(r[c] ?? '').replace(/"/g,'""') + '"').join(';')));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], {type:'text/csv'})); a.download = 'diagnosticos.csv'; a.click();
+  };
+  const render = () => {
+    hb.innerHTML = `<button class="btn ghost" id="out">Sair</button>`;
+    document.getElementById('out').onclick = () => { sessionStorage.removeItem('mdk'); key=''; login(); };
+    const semana = rows.filter(r => Date.now() - new Date(r.criado_em.replace(' ','T')+'Z') < 7*864e5).length;
+    const quentes = rows.filter(r => /7 mil a|Acima/.test(r.investimento)).length;
+    const list = rows.filter(r => (!fs || r.status === fs) && (!q || JSON.stringify(r).toLowerCase().includes(q.toLowerCase())));
+    app.innerHTML = `
+      <div class="stats">
+        <div class="stat"><b>${rows.length}</b><span>respostas no total</span></div>
+        <div class="stat"><b>${semana}</b><span>nos últimos 7 dias</span></div>
+        <div class="stat"><b>${rows.filter(r=>r.status==='novo').length}</b><span>ainda sem contato</span></div>
+        <div class="stat"><b>${quentes}</b><span>investimento acima de R$ 7 mil</span></div>
+      </div>
+      <div class="tools">
+        <input id="q" placeholder="Buscar por nome, @, área..." value="${esc(q)}" aria-label="Buscar">
+        <select id="fs" aria-label="Filtrar status"><option value="">Todos os status</option>${STATUS.map(s=>`<option ${s===fs?'selected':''}>${s}</option>`).join('')}</select>
+        <button class="btn" id="csv">Baixar planilha</button>
+      </div>
+      <div class="wrap">${list.length ? `<table><thead><tr><th>Data</th><th>Nome</th><th>WhatsApp</th><th>Área</th><th>Método</th><th>Chegam por</th><th>Onde trava</th><th>Quer primeiro</th><th>Investimento</th><th>Período</th><th>Status</th></tr></thead><tbody>
+      ${list.map(r => {
+        const tel = String(r.whatsapp).replace(/\D/g,''); const full = tel.length <= 11 ? '55' + tel : tel;
+        const ig = String(r.instagram||'').replace(/^@/,'');
+        return `<tr><td>${esc(fmt(r.criado_em))}</td><td class="n">${esc(r.nome)}${ig?`<br><a class="wa" href="https://instagram.com/${encodeURIComponent(ig)}" target="_blank" rel="noopener">@${esc(ig)}</a>`:''}</td>
+        <td><a class="wa" href="https://wa.me/${full}" target="_blank" rel="noopener">${esc(r.whatsapp)}</a></td>
+        <td>${esc(r.especialidade)}</td><td>${esc(r.metodo)}</td><td>${esc(r.origem)}</td><td>${esc(r.trava)}</td><td>${esc(r.prioridade)}</td>
+        <td><span class="tag ${/7 mil a|Acima/.test(r.investimento)?'hot':''}">${esc(r.investimento)}</span></td><td>${esc(r.periodo)}</td>
+        <td><select data-id="${r.id}" aria-label="Status">${STATUS.map(s=>`<option ${s===r.status?'selected':''}>${s}</option>`).join('')}</select></td></tr>`;
+      }).join('')}</tbody></table>` : `<div class="empty">${rows.length ? 'Nada encontrado com esse filtro.' : 'Ainda não chegou nenhuma resposta.'}</div>`}</div>`;
+    const qi = document.getElementById('q'); qi.oninput = e => { q = e.target.value; render(); const n = document.getElementById('q'); n.focus(); n.setSelectionRange(q.length,q.length); };
+    document.getElementById('fs').onchange = e => { fs = e.target.value; render(); };
+    document.getElementById('csv').onclick = csv;
+    app.querySelectorAll('select[data-id]').forEach(s => s.onchange = async () => {
+      const r = rows.find(x => x.id == s.dataset.id); r.status = s.value; await api('PATCH', { id: r.id, status: s.value });
+    });
+  };
+  key ? load() : login();
+}
+</script>
+</body>
+</html>

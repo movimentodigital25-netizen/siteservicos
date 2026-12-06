@@ -32,6 +32,10 @@ td.n{font-weight:600}
 .hot{background:var(--i);color:#fff}
 a.wa{color:var(--v);font-weight:600}
 .err{color:#a3122f;min-height:20px}
+.det td{background:#fdf9f3;border-bottom:2px solid #eadccb;padding:6px 14px 18px}
+.abertas{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.abertas b{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--v)}
+.abertas p{margin:6px 0 0;white-space:pre-wrap;font-size:14.5px;color:var(--ink)}
 .empty{padding:40px;text-align:center;color:var(--soft)}
 </style>
 </head>
@@ -60,7 +64,7 @@ a.wa{color:var(--v);font-weight:600}
   };
   const fmt = d => { const x = new Date(d.replace(' ', 'T') + 'Z'); return x.toLocaleDateString('pt-BR') + ' ' + x.toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'}); };
   const csv = () => {
-    const cols = ['criado_em','nome','whatsapp','instagram','especialidade','metodo','origem','trava','prioridade','investimento','periodo','status'];
+    const cols = ['criado_em','nome','whatsapp','instagram','especialidade','metodo','origem','trava','prioridade','ideia','atendimento','resultado','investimento','periodo','status'];
     const lines = [cols.join(';')].concat(rows.map(r => cols.map(c => '"' + String(r[c] ?? '').replace(/"/g,'""') + '"').join(';')));
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], {type:'text/csv'})); a.download = 'diagnosticos.csv'; a.click();
   };
@@ -90,7 +94,8 @@ a.wa{color:var(--v);font-weight:600}
         <td><a class="wa" href="https://wa.me/${full}" target="_blank" rel="noopener">${esc(r.whatsapp)}</a></td>
         <td>${esc(r.especialidade)}</td><td>${esc(r.metodo)}</td><td>${esc(r.origem)}</td><td>${esc(r.trava)}</td><td>${esc(r.prioridade)}</td>
         <td><span class="tag ${/7 mil a|Acima/.test(r.investimento)?'hot':''}">${esc(r.investimento)}</span></td><td>${esc(r.periodo)}</td>
-        <td><select data-id="${r.id}" aria-label="Status">${STATUS.map(s=>`<option ${s===r.status?'selected':''}>${s}</option>`).join('')}</select></td></tr>`;
+        <td><select data-id="${r.id}" aria-label="Status">${STATUS.map(s=>`<option ${s===r.status?'selected':''}>${s}</option>`).join('')}</select></td></tr>
+        ${(r.ideia||r.atendimento||r.resultado)?`<tr class="det"><td colspan="11"><div class="abertas">${[['A ideia dela',r.ideia],['Atendimento hoje',r.atendimento],['O que precisa mudar em 6 meses',r.resultado]].filter(x=>x[1]).map(x=>`<div><b>${x[0]}</b><p>${esc(x[1])}</p></div>`).join('')}</div></td></tr>`:''}`;
       }).join('')}</tbody></table>` : `<div class="empty">${rows.length ? 'Nada encontrado com esse filtro.' : 'Ainda não chegou nenhuma resposta.'}</div>`}</div>`;
     const qi = document.getElementById('q'); qi.oninput = e => { q = e.target.value; render(); const n = document.getElementById('q'); n.focus(); n.setSelectionRange(q.length,q.length); };
     document.getElementById('fs').onchange = e => { fs = e.target.value; render(); };

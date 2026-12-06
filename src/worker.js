@@ -1,5 +1,7 @@
 // Servidor do site: responde /api/diagnostico e /api/respostas; o resto vem da pasta public/
-const CAMPOS = ['nome','whatsapp','instagram','especialidade','metodo','origem','trava','prioridade','investimento','periodo'];
+const CAMPOS = ['nome','whatsapp','instagram','especialidade','metodo','origem','trava','prioridade','ideia','atendimento','resultado','investimento','periodo'];
+let colunasOk = false;
+const LONGOS = ['ideia','atendimento','resultado'];
 const STATUS = ['novo','contatada','agendada','fechou','não fechou'];
 const TABELA = `CREATE TABLE IF NOT EXISTS diagnosticos (id INTEGER PRIMARY KEY AUTOINCREMENT, criado_em TEXT NOT NULL DEFAULT (datetime('now')), nome TEXT, whatsapp TEXT, instagram TEXT, especialidade TEXT, metodo TEXT, origem TEXT, trava TEXT, prioridade TEXT, investimento TEXT, periodo TEXT, status TEXT NOT NULL DEFAULT 'novo')`;
 
@@ -10,10 +12,11 @@ export default {
     const { pathname } = new URL(req.url);
     if (!pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
     await env.DB.prepare(TABELA).run();
+    if (!colunasOk) { for (const c of LONGOS) { try { await env.DB.prepare(`ALTER TABLE diagnosticos ADD COLUMN ${c} TEXT`).run(); } catch {} } colunasOk = true; }
 
     if (pathname === '/api/diagnostico' && req.method === 'POST') {
       let d; try { d = await req.json(); } catch { return new Response('JSON inválido', { status: 400 }); }
-      const v = CAMPOS.map(c => String(d[c] ?? '').trim().slice(0, 300));
+      const v = CAMPOS.map(c => String(d[c] ?? '').trim().slice(0, LONGOS.includes(c) ? 4000 : 300));
       if (!v[0] || v[1].replace(/\D/g, '').length < 10) return new Response('Nome e WhatsApp são obrigatórios', { status: 400 });
       await env.DB.prepare(`INSERT INTO diagnosticos (${CAMPOS.join(',')}) VALUES (${CAMPOS.map(() => '?').join(',')})`).bind(...v).run();
       return Response.json({ ok: true });

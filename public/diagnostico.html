@@ -28,7 +28,8 @@ h1{font-size:clamp(36px,5.4vw,58px)}h2{font-size:clamp(27px,3.8vw,40px)}
 h1 em,h2 em{color:var(--n)}
 .hint{color:rgba(247,239,224,.75);margin:0 0 28px;font-size:16.5px}
 input[type=text],input[type=tel],textarea{width:100%;background:transparent;border:0;border-bottom:1.5px solid rgba(247,239,224,.4);color:var(--c);font:inherit;font-size:clamp(20px,2.6vw,26px);padding:12px 2px;outline:none;transition:border-color .25s}
-input:focus{border-color:var(--n)}input::placeholder{color:rgba(247,239,224,.35)}
+input:focus,textarea:focus{border-color:var(--n)}
+textarea{font-size:clamp(17px,2vw,19px)!important;line-height:1.55;border:1.5px solid rgba(247,239,224,.35)!important;border-radius:16px;padding:16px 18px!important;resize:vertical;min-height:150px;background:rgba(247,239,224,.05)!important}textarea::placeholder{color:rgba(247,239,224,.35)}input::placeholder{color:rgba(247,239,224,.35)}
 .opts{display:grid;gap:12px}
 .opt{position:relative}
 .opt input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
@@ -63,7 +64,7 @@ input:focus{border-color:var(--n)}input::placeholder{color:rgba(247,239,224,.35)
 <script>
 {
   const steps = [
-    { id:'intro', intro:true, title:'Diagnóstico <em>IA Materna</em>', hint:'São 10 perguntas rápidas sobre o seu atendimento. Com elas, a Tati chega ao diagnóstico já sabendo onde olhar.' },
+    { id:'intro', intro:true, title:'Diagnóstico <em>IA Materna</em>', hint:'São 13 perguntas sobre o seu atendimento e a sua ideia. Três delas são abertas, para você contar com as suas palavras. Assim a Tati chega ao diagnóstico já sabendo onde olhar.' },
     { id:'nome', type:'text', title:'Como você se chama?', ph:'Seu nome completo', req:true },
     { id:'whatsapp', type:'tel', title:'Qual é o seu WhatsApp?', hint:'É por ele que a Tati vai te chamar para marcar o diagnóstico.', ph:'(00) 00000-0000', req:true },
     { id:'instagram', type:'text', title:'E o seu @ do Instagram?', ph:'@seuperfil' },
@@ -72,6 +73,9 @@ input:focus{border-color:var(--n)}input::placeholder{color:rgba(247,239,224,.35)
     { id:'origem', type:'radio', title:'Como as mães chegam até você hoje?', opts:['Instagram orgânico','Anúncios','Indicação','Outro caminho'], req:true },
     { id:'trava', type:'radio', title:'Onde a venda mais trava hoje?', opts:['Demoro a responder as mensagens','Minha proposta não é clara','Cobrança e pagamentos','Acompanhamento e retenção','Pouca procura'], req:true },
     { id:'prioridade', type:'radio', title:'O que você quer implantar primeiro?', opts:['Secretária IA','App com o meu método','Caminho Completo','Ainda não sei'], req:true },
+    { id:'ideia', type:'area', title:'Me conta a ideia que você tem hoje.', hint:'Pode escrever do seu jeito: o app, a secretária de IA ou o que você imagina para o seu atendimento. Quanto mais detalhe, mais preparada a Tati chega na conversa.', ph:'Ex.: queria que a mãe recebesse o plano do sono no celular, com lembretes de rotina e um diário da noite...', req:true },
+    { id:'atendimento', type:'area', title:'Como funciona o seu atendimento hoje, do primeiro contato até o fim?', hint:'Quem responde, como você envia a proposta, como acompanha a família.', ph:'Ex.: respondo o WhatsApp sozinha à noite, mando o valor por áudio, o acompanhamento é por 15 dias...' },
+    { id:'resultado', type:'area', title:'Daqui a 6 meses, o que precisa ter mudado para você dizer que valeu a pena?', ph:'Ex.: não responder mensagem às 23h, fechar 8 acompanhamentos por mês...' },
     { id:'investimento', type:'radio', title:'Quanto você pretende investir para estruturar isso nos próximos 3 meses?', opts:['Até R$ 3 mil','De R$ 3 mil a R$ 7 mil','De R$ 7 mil a R$ 12 mil','Acima de R$ 12 mil'], req:true },
     { id:'periodo', type:'radio', title:'Qual o melhor período para o diagnóstico?', opts:['Manhã','Tarde','Noite'], req:true, last:true },
     { id:'fim', done:true }
@@ -81,14 +85,15 @@ input:focus{border-color:var(--n)}input::placeholder{color:rgba(247,239,224,.35)
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const qs = steps.filter(s => s.type);
   f.innerHTML = steps.map((s, i) => {
-    if (s.intro) return `<section class="step" data-i="${i}"><h1>${s.title}</h1><p class="hint">${s.hint}</p><div class="nav"><button type="button" class="btn next">Começar</button><span class="enter">leva uns 2 minutos</span></div></section>`;
+    if (s.intro) return `<section class="step" data-i="${i}"><h1>${s.title}</h1><p class="hint">${s.hint}</p><div class="nav"><button type="button" class="btn next">Começar</button><span class="enter">leva uns 5 minutos</span></div></section>`;
     if (s.done) return `<section class="step done" data-i="${i}"><div class="ico"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h2>Recebemos as suas respostas!</h2><p class="hint">Em até 1 dia útil a Tati te chama no WhatsApp para marcar o seu diagnóstico.</p><div class="nav" style="justify-content:center"><a class="btn" href="index.html" style="text-decoration:none">Voltar ao site</a></div></section>`;
     const n = qs.indexOf(s) + 1;
     let field = '';
     if (s.type === 'radio') field = `<div class="opts" role="radiogroup" aria-label="${esc(s.title)}">` + s.opts.map((o, k) => `<div class="opt"><input type="radio" name="${s.id}" id="${s.id}${k}" value="${esc(o)}"><label for="${s.id}${k}"><span class="k">${keys[k]}</span>${esc(o)}</label></div>`).join('') + `</div>`;
+    else if (s.type === 'area') field = `<textarea name="${s.id}" id="${s.id}" rows="5" placeholder="${esc(s.ph||'')}" aria-label="${esc(s.title)}"></textarea>`;
     else field = `<input type="${s.type}" name="${s.id}" id="${s.id}" placeholder="${esc(s.ph||'')}" autocomplete="${s.id==='nome'?'name':s.id==='whatsapp'?'tel':'off'}" aria-label="${esc(s.title)}">`;
     const lg = s.last ? `<label class="lgpd"><input type="checkbox" name="consent" id="consent"><span>Autorizo a Movimento Digital a usar estas informações para entrar em contato sobre o diagnóstico, conforme a LGPD.</span></label>` : '';
-    return `<section class="step" data-i="${i}"><div class="n">${n} de ${qs.length}</div><h2><label for="${s.type==='radio'?s.id+'0':s.id}">${esc(s.title)}</label></h2>${s.hint?`<p class="hint">${esc(s.hint)}</p>`:''}${field}${lg}<p class="err" aria-live="polite"></p><div class="nav"><button type="button" class="btn next">${s.last?'Enviar respostas':'Continuar'}</button><button type="button" class="back">Voltar</button>${s.type!=='radio'?'<span class="enter">ou aperte Enter</span>':''}</div></section>`;
+    return `<section class="step" data-i="${i}"><div class="n">${n} de ${qs.length}</div><h2><label for="${s.type==='radio'?s.id+'0':s.id}">${esc(s.title)}</label></h2>${s.hint?`<p class="hint">${esc(s.hint)}</p>`:''}${field}${lg}<p class="err" aria-live="polite"></p><div class="nav"><button type="button" class="btn next">${s.last?'Enviar respostas':'Continuar'}</button><button type="button" class="back">Voltar</button>${s.type==='text'||s.type==='tel'?'<span class="enter">ou aperte Enter</span>':''}</div></section>`;
   }).join('');
   const secs = [...f.querySelectorAll('.step')];
   let cur = 0;
@@ -97,13 +102,14 @@ input:focus{border-color:var(--n)}input::placeholder{color:rgba(247,239,224,.35)
     const s = steps[cur], n = s.type ? qs.indexOf(s) + 1 : (s.done ? qs.length : 0);
     bar.style.width = (n / qs.length * 100) + '%';
     cnt.textContent = s.type ? `${n} de ${qs.length}` : '';
-    const inp = secs[cur].querySelector('input[type=text],input[type=tel]'); if (inp) setTimeout(() => inp.focus(), 250);
+    const inp = secs[cur].querySelector('input[type=text],input[type=tel],textarea'); if (inp) setTimeout(() => inp.focus(), 250);
   };
   const val = s => { if (s.type === 'radio') { const c = f.querySelector(`input[name="${s.id}"]:checked`); return c ? c.value : ''; } return f.elements[s.id].value.trim(); };
   const check = () => {
     const s = steps[cur], err = secs[cur].querySelector('.err'); if (!s.type) return true;
     const v = val(s); let m = '';
     if (s.req && !v) m = s.type === 'radio' ? 'Escolha uma opção para continuar.' : 'Preencha para continuar.';
+    else if (s.id === 'ideia' && v.length < 20) m = 'Escreve um pouquinho mais, nem que sejam duas frases.';
     else if (s.id === 'whatsapp' && v.replace(/\D/g,'').length < 10) m = 'Confira o número com DDD.';
     else if (s.last && !document.getElementById('consent').checked) m = 'Marque a autorização para enviar.';
     err.textContent = m; return !m;

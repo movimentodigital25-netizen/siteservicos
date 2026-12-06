@@ -20,7 +20,14 @@ const TABELAS = [
   `CREATE TABLE IF NOT EXISTS ig_eventos (id TEXT PRIMARY KEY, em INTEGER)`,
   `CREATE TABLE IF NOT EXISTS ig_log (id INTEGER PRIMARY KEY AUTOINCREMENT, em INTEGER, assinatura_ok INTEGER, corpo TEXT)`
 ];
-export const prepararTabelas = env => env.DB.batch(TABELAS.map(t => env.DB.prepare(t)));
+const COLUNAS_NOVAS = ['raiox_convite_em INTEGER', 'raiox_em INTEGER', 'raiox_check_em INTEGER'];
+let colunasOk = false;
+export const prepararTabelas = async env => {
+  await env.DB.batch(TABELAS.map(t => env.DB.prepare(t)));
+  if (colunasOk) return;
+  for (const col of COLUNAS_NOVAS) await env.DB.prepare(`ALTER TABLE ig_contatos ADD COLUMN ${col}`).run().catch(() => {});
+  colunasOk = true;
+};
 
 // ---------- textos (os mesmos do documento de automações) ----------
 const sortear = a => a[Math.floor(Math.random() * a.length)];
@@ -29,8 +36,10 @@ const ola = c => `Oii${c?.nome ? ', ' + c.nome : ''}!`;
 
 // Textos no jeito da Tati: conversa de WhatsApp, curto, com "tá?", "sabe?", "pra"
 const T = {
-  abertura: c => `${ola(c)} Aqui é a Tati 😊\nVi seu comentário e já separei uma coisa pra você: um diagnóstico rapidinho do seu negócio, que mostra o que já tá funcionando e qual o próximo passo mais certo pra você agora.\nQuer? Me responde QUERO aqui que eu te mando o link, tá?`,
-  diagnostico: 'Aqui tá, ó 👇\nSão 10 perguntinhas, leva uns 3 minutos. Com as suas respostas eu consigo te dizer certinho se o melhor pra você agora é a secretária de IA, o app com o seu método ou o site.',
+  // comentou IA MATERNA: vai direto o diagnóstico
+  iaMaterna: (c, link) => `${ola(c)} Vi seu comentário 😊\nPra eu entender como a IA Materna pode ajudar no seu negócio materno-infantil, preciso conhecer um pouquinho mais de você. Responde esse diagnóstico rapidinho, leva uns 2 minutos:\n${link}\nDepois que responder, me manda aqui a palavra RESPONDI, pra eu saber, tá?`,
+  diagnostico: 'Aqui tá, ó 👇\nPra eu conhecer um pouquinho mais de você e ser certeira no que te indicar, responde esse diagnóstico. Leva uns 2 minutinhos.\nDepois que responder, me manda aqui a palavra RESPONDI, tá?',
+  respondi: 'Perfeito! Agora é só esperar, que eu vou analisar a sua resposta e volto aqui com você 🤍',
   area: 'Ah, e me conta uma coisa: qual a sua área?',
   areaOk: 'Anotei aqui! Obrigada 🤍',
   app: c => `${ola(c)} Então, o app é o seu método no celular da mãe, sabe? Seu conteúdo, sua rotina, o acompanhamento, tudo com a sua marca, lá na App Store e no Google Play. Fica pronto em uns 20 dias.\nPra eu te falar se o app é o melhor passo pra você agora, começa pelo diagnóstico, tá?`,
@@ -46,8 +55,14 @@ const T = {
   pagamento: 'Dá pra pagar no Pix, no cartão, parcelado ou com entrada + parcelas. Eu monto a proposta junto com você, tá?',
   outraArea: 'Nosso foco é o materno-infantil, mas a gente atende outras áreas também, sim! Me conta do seu negócio que eu te falo.',
   cases: 'Já entregamos apps como o "Mãe, e agora?" e o "Meu Prematuro", que tão lá nas lojas, e hoje são mais de 20 clientes ativas no nicho. Os feedbacks delas tão no destaque do perfil, dá uma olhada!',
-  raioX: c => `${ola(c)} Tá aqui o seu Raio-X 👇\n${PDF_RAIOX}\nLeva uns 30 minutinhos. Depois que você fizer, me conta aqui qual foi o seu maior vazamento, tá? Eu leio e te digo por onde começar.`,
-  lembrete: c => `${c.nome || 'Oii'}, passando aqui rapidinho! O link do diagnóstico continua aqui pra você. Em 3 minutinhos eu já consigo te mostrar o que ajustar pro seu método chegar na mãe do jeito certo.`
+  // Raio-X é isca do post: convite -> PDF -> no dia seguinte pergunta se abriu
+  raioXConvite: c => `Oiê${c?.nome ? ', ' + c.nome : ''}! Vi que você comentou Raio-X aqui no meu perfil 😊\nAntes de eu te mandar o PDF, confirma pra mim: clica aqui embaixo que ele já chega pra você 👇`,
+  raioXConviteTexto: c => `Oiê${c?.nome ? ', ' + c.nome : ''}! Vi que você comentou Raio-X aqui no meu perfil 😊\nAntes de eu te mandar o PDF, confirma pra mim: me responde PDF aqui que ele já chega pra você 👇`,
+  raioXPdf: 'Aqui tá o seu Raio-X 👇\nLá dentro tem tudo que você precisa fazer, tá?',
+  raioXCheck: c => `${ola(c)} E aí, conseguiu abrir o PDF do Raio-X?`,
+  raioXSim: 'Que ótimo! 🤍 E aí, como foi o resultado? Me conta aqui',
+  raioXNao: 'Sem problema! Tá aqui de novo, é só clicar em Abrir o PDF 👇\nSe não abrir, me fala aqui que eu te ajudo, tá?',
+  lembrete: c => `${c.nome || 'Oii'}, passando aqui rapidinho! O link do diagnóstico continua aqui pra você. São uns 2 minutinhos, e depois é só me mandar RESPONDI aqui, tá?`
 };
 
 const AREAS = ['Sono', 'Amamentação', 'Pediatria', 'Fono', 'Outra'];
@@ -62,7 +77,8 @@ const pediuRaioX = t => tem(t, 'raio-x', 'raio x', 'raiox', 'raio');
 function intencao(texto) {
   const t = normalizar(texto);
   if (!t) return null;
-  if (pediuRaioX(t)) return 'RAIOX';
+  if (pediuRaioX(t) || tem(t, 'pdf', 'quero o pdf')) return 'RAIOX';
+  if (tem(t, 'respondi', 'ja respondi', 'respondido', 'preenchi', 'terminei', 'fiz o diagnostico')) return 'RESPONDI';
   if (tem(t, 'ia materna', 'iamaterna', 'quero', 'quero ver', 'diagnostico')) return 'DIAGNOSTICO';
   if (tem(t, 'app', 'aplicativo')) return 'APP';
   if (tem(t, 'secretaria', 'secretaria de ia')) return 'SECRETARIA';
@@ -152,9 +168,15 @@ const linkDiagnostico = igsid => `${SITE}/r/${encodeURIComponent(igsid)}`;
 
 async function mandarDiagnostico(env, c, introducao = T.diagnostico) {
   await texto(env, c.igsid, introducao);
-  await comBotao(env, c.igsid, 'Diagnóstico IA Materna', '10 perguntas, uns 3 minutos', 'Fazer o diagnóstico', linkDiagnostico(c.igsid));
+  await comBotao(env, c.igsid, 'Diagnóstico IA Materna', 'Uns 2 minutinhos', 'Fazer o diagnóstico', linkDiagnostico(c.igsid));
   await marcar(env, c.igsid, { link_enviado_em: Date.now() });
   if (!c.area) await comOpcoes(env, c.igsid, T.area, AREAS.map(a => [a, 'AREA_' + a]));
+}
+
+async function mandarRaioX(env, c) {
+  await texto(env, c.igsid, T.raioXPdf);
+  await comBotao(env, c.igsid, 'Raio-X', 'Seu material em PDF', 'Abrir o PDF', PDF_RAIOX);
+  await marcar(env, c.igsid, { raiox_em: Date.now(), raiox_check_em: null });
 }
 
 async function passarParaTati(env, c) {
@@ -166,7 +188,13 @@ async function passarParaTati(env, c) {
 async function responder(env, c, acao, novo) {
   switch (acao) {
     case 'DIAGNOSTICO': return mandarDiagnostico(env, c);
-    case 'RAIOX': return comBotao(env, c.igsid, 'Raio-X', 'Seu material em PDF', 'Abrir o PDF', PDF_RAIOX);
+    case 'RAIOX': case 'RAIOX_PDF': return mandarRaioX(env, c);
+    case 'RAIOX_SIM': await texto(env, c.igsid, T.raioXSim); return marcar(env, c.igsid, { precisa_humano: 1, pausado_ate: Date.now() + 72 * HORA });
+    case 'RAIOX_NAO':
+      await texto(env, c.igsid, T.raioXNao);
+      await comBotao(env, c.igsid, 'Raio-X', 'Seu material em PDF', 'Abrir o PDF', PDF_RAIOX);
+      return marcar(env, c.igsid, { precisa_humano: 1, pausado_ate: Date.now() + 72 * HORA });
+    case 'RESPONDI': await texto(env, c.igsid, T.respondi); return marcar(env, c.igsid, { precisa_humano: 1, pausado_ate: Date.now() + 72 * HORA });
     case 'APP': return mandarDiagnostico(env, c, T.app(c));
     case 'SECRETARIA': return mandarDiagnostico(env, c, T.secretaria(c));
     case 'SITE': return mandarDiagnostico(env, c, T.site(c));
@@ -203,7 +231,16 @@ async function aoComentar(env, v, meuId) {
   await meta(env, `/${v.id}/replies`, { method: 'POST', body: { message: sortear(RESPOSTAS_PUBLICAS) } });
   const { c } = await contato(env, v.from.id, { username: v.from.username, origem: raioX ? 'comentário Raio-X' : 'comentário IA MATERNA' });
   await marcar(env, c.igsid, { bot_em: Date.now() });
-  await meta(env, `/${IG_ID}/messages`, { method: 'POST', body: { recipient: { comment_id: v.id }, message: { text: raioX ? T.raioX(c) : T.abertura(c) } } });
+  const privado = message => meta(env, `/${IG_ID}/messages`, { method: 'POST', body: { recipient: { comment_id: v.id }, message } });
+  if (raioX) {
+    // tenta com o botão; se a Meta não aceitar botão na resposta privada, vai só o texto
+    const r = await privado({ text: T.raioXConvite(c), quick_replies: [{ content_type: 'text', title: 'Quero o PDF', payload: 'RAIOX_PDF' }] });
+    if (!r.ok) await privado({ text: T.raioXConviteTexto(c) });
+    await marcar(env, c.igsid, { raiox_convite_em: Date.now() });
+  } else {
+    await privado({ text: T.iaMaterna(c, linkDiagnostico(c.igsid)) });
+    await marcar(env, c.igsid, { link_enviado_em: Date.now() });
+  }
 }
 
 async function aoReceberMensagem(env, m, meuId) {
@@ -280,7 +317,15 @@ export async function rotina(env) {
   for (const c of results) {
     await marcar(env, c.igsid, { lembrete_em: agora });
     await texto(env, c.igsid, T.lembrete(c));
-    await comBotao(env, c.igsid, 'Diagnóstico IA Materna', '10 perguntas, uns 3 minutos', 'Fazer o diagnóstico', linkDiagnostico(c.igsid));
+    await comBotao(env, c.igsid, 'Diagnóstico IA Materna', 'Uns 2 minutinhos', 'Fazer o diagnóstico', linkDiagnostico(c.igsid));
+  }
+  // Raio-X: umas 22 h depois do PDF, pergunta se conseguiu abrir (a Meta só deixa mandar até 24 h depois da última mensagem da pessoa)
+  const raiox = await env.DB.prepare(
+    `SELECT * FROM ig_contatos WHERE raiox_em < ? AND raiox_em > ? AND raiox_check_em IS NULL AND (pausado_ate IS NULL OR pausado_ate < ?)`
+  ).bind(agora - 22 * HORA, agora - 23.5 * HORA, agora).all();
+  for (const c of raiox.results) {
+    await marcar(env, c.igsid, { raiox_check_em: agora });
+    await comOpcoes(env, c.igsid, T.raioXCheck(c), [['Sim', 'RAIOX_SIM'], ['Não', 'RAIOX_NAO']]);
   }
   // o token dura 60 dias; renova a cada 7
   const renovado = Number(await env.DB.prepare("SELECT atualizado_em FROM ig_config WHERE chave = 'token'").first('atualizado_em')) || 0;

@@ -65,7 +65,7 @@ a.wa{color:var(--v);font-weight:600}
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], {type:'text/csv'})); a.download = 'diagnosticos.csv'; a.click();
   };
   const render = () => {
-    hb.innerHTML = `<button class="btn ghost" id="out">Sair</button>`;
+    hb.innerHTML = `<a class="btn ghost" href="/instagram.html" style="text-decoration:none">Instagram</a> <button class="btn ghost" id="out">Sair</button>`;
     document.getElementById('out').onclick = () => { sessionStorage.removeItem('mdk'); key=''; login(); };
     const semana = rows.filter(r => Date.now() - new Date(r.criado_em.replace(' ','T')+'Z') < 7*864e5).length;
     const quentes = rows.filter(r => /7 mil a|Acima/.test(r.investimento)).length;

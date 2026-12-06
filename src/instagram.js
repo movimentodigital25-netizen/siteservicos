@@ -262,7 +262,8 @@ async function aoReceberMensagem(env, m, meuId) {
   await marcar(env, igsid, { ultima_msg_em: agora });
   const escolha = m.message?.quick_reply?.payload || m.postback?.payload || null;
   if (escolha === 'HUMANO') return passarParaTati(env, c);
-  if (c.pausado_ate && c.pausado_ate > agora) return; // conversa com a Tati: o robô fica quieto
+  // conversa com a Tati: o robô fica quieto, mas os botões que o próprio robô mandou continuam funcionando
+  if (c.pausado_ate && c.pausado_ate > agora && !escolha) return;
   const acao = escolha || intencao(m.message?.text);
   if (!acao && !novo && !m.message?.text) return; // figurinha, áudio, foto: deixa para a Tati
   await responder(env, c, acao, novo);

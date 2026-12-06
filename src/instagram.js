@@ -239,7 +239,9 @@ export async function webhook(req, env) {
   await prepararTabelas(env);
   const assinaturaOk = await assinaturaValida(req, corpo, env);
   // diário dos avisos da Meta (guarda 7 dias), pra enxergar o que chega
-  await env.DB.prepare('INSERT INTO ig_log (em, assinatura_ok, corpo) VALUES (?, ?, ?)').bind(Date.now(), assinaturaOk ? 1 : 0, corpo.slice(0, 2000)).run().catch(() => {});
+  // diagnóstico sem expor a chave: só se veio o cabeçalho e o tamanho de cada chave configurada
+  const diag = JSON.stringify({ cabecalho: !!req.headers.get('X-Hub-Signature-256'), tamanhos: String(env.IG_APP_SECRET || '').split(',').map(x => x.trim().length) });
+  await env.DB.prepare('INSERT INTO ig_log (em, assinatura_ok, corpo) VALUES (?, ?, ?)').bind(Date.now(), assinaturaOk ? 1 : 0, (assinaturaOk ? '' : diag + ' ') + corpo.slice(0, 2000)).run().catch(() => {});
   if (!assinaturaOk) return new Response('Assinatura inválida', { status: 401 });
   let dados; try { dados = JSON.parse(corpo); } catch { return new Response('ok'); }
   for (const e of dados.entry || []) {

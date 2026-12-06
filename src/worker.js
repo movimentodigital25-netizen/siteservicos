@@ -1,0 +1,37 @@
+// Servidor do site: responde /api/diagnostico e /api/respostas; o resto vem da pasta public/
+const CAMPOS = ['nome','whatsapp','instagram','especialidade','metodo','origem','trava','prioridade','investimento','periodo'];
+const STATUS = ['novo','contatada','agendada','fechou','não fechou'];
+const TABELA = `CREATE TABLE IF NOT EXISTS diagnosticos (id INTEGER PRIMARY KEY AUTOINCREMENT, criado_em TEXT NOT NULL DEFAULT (datetime('now')), nome TEXT, whatsapp TEXT, instagram TEXT, especialidade TEXT, metodo TEXT, origem TEXT, trava TEXT, prioridade TEXT, investimento TEXT, periodo TEXT, status TEXT NOT NULL DEFAULT 'novo')`;
+
+const autorizado = (req, env) => env.ADMIN_KEY && req.headers.get('Authorization') === 'Bearer ' + env.ADMIN_KEY;
+
+export default {
+  async fetch(req, env) {
+    const { pathname } = new URL(req.url);
+    if (!pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
+    await env.DB.prepare(TABELA).run();
+
+    if (pathname === '/api/diagnostico' && req.method === 'POST') {
+      let d; try { d = await req.json(); } catch { return new Response('JSON inválido', { status: 400 }); }
+      const v = CAMPOS.map(c => String(d[c] ?? '').trim().slice(0, 300));
+      if (!v[0] || v[1].replace(/\D/g, '').length < 10) return new Response('Nome e WhatsApp são obrigatórios', { status: 400 });
+      await env.DB.prepare(`INSERT INTO diagnosticos (${CAMPOS.join(',')}) VALUES (${CAMPOS.map(() => '?').join(',')})`).bind(...v).run();
+      return Response.json({ ok: true });
+    }
+
+    if (pathname === '/api/respostas') {
+      if (!autorizado(req, env)) return new Response('Não autorizado', { status: 401 });
+      if (req.method === 'GET') {
+        const { results } = await env.DB.prepare('SELECT * FROM diagnosticos ORDER BY id DESC').all();
+        return Response.json(results);
+      }
+      if (req.method === 'PATCH') {
+        const { id, status } = await req.json();
+        if (!STATUS.includes(status)) return new Response('Status inválido', { status: 400 });
+        await env.DB.prepare('UPDATE diagnosticos SET status = ? WHERE id = ?').bind(status, Number(id)).run();
+        return Response.json({ ok: true });
+      }
+    }
+    return new Response('Não encontrado', { status: 404 });
+  }
+};

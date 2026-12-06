@@ -20,7 +20,7 @@ const TABELAS = [
   `CREATE TABLE IF NOT EXISTS ig_eventos (id TEXT PRIMARY KEY, em INTEGER)`,
   `CREATE TABLE IF NOT EXISTS ig_log (id INTEGER PRIMARY KEY AUTOINCREMENT, em INTEGER, assinatura_ok INTEGER, corpo TEXT)`
 ];
-const COLUNAS_NOVAS = ['raiox_convite_em INTEGER', 'raiox_em INTEGER', 'raiox_check_em INTEGER'];
+const COLUNAS_NOVAS = ['raiox_convite_em INTEGER', 'raiox_em INTEGER', 'raiox_check_em INTEGER', 'servico TEXT', 'etapa TEXT'];
 let colunasOk = false;
 export const prepararTabelas = async env => {
   await env.DB.batch(TABELAS.map(t => env.DB.prepare(t)));
@@ -39,14 +39,15 @@ const T = {
   // comentou IA MATERNA: vai direto o diagnóstico
   iaMaterna: (c, link) => `${ola(c)} Vi seu comentário 😊\nPra eu entender como a IA Materna pode ajudar no seu negócio materno-infantil, preciso conhecer um pouquinho mais de você. Responde esse diagnóstico rapidinho, leva uns 2 minutos:\n${link}\nDepois que responder, me manda aqui a palavra RESPONDI, pra eu saber, tá?`,
   diagnostico: 'Aqui tá, ó 👇\nPra eu conhecer um pouquinho mais de você e ser certeira no que te indicar, responde esse diagnóstico. Leva uns 2 minutinhos.\nDepois que responder, me manda aqui a palavra RESPONDI, tá?',
-  respondi: 'Perfeito! Agora é só esperar, que eu vou analisar a sua resposta e volto aqui com você 🤍',
-  area: 'Ah, e me conta uma coisa: qual a sua área?',
+  respondi: 'Perfeito, anotei aqui que você já respondeu! Já já eu entro em contato com você 🤍',
+  area: 'Ótimo! Antes, me conta uma coisa: qual a sua área?\nÉ só responder com o número 👇\n\n1️⃣ Sono\n2️⃣ Amamentação\n3️⃣ Pediatria\n4️⃣ Fono\n5️⃣ Educação parental\n6️⃣ Outra',
   areaOk: 'Anotei aqui! Obrigada 🤍',
-  app: c => `${ola(c)} Então, o app é o seu método no celular da mãe, sabe? Seu conteúdo, sua rotina, o acompanhamento, tudo com a sua marca, lá na App Store e no Google Play. Fica pronto em uns 20 dias.\nPra eu te falar se o app é o melhor passo pra você agora, começa pelo diagnóstico, tá?`,
-  secretaria: c => `${ola(c)} A secretária de IA atende as mães no seu WhatsApp do jeitinho que você fala. Ela tira dúvida, explica seus serviços e só te passa quem já tá pronta pra agendar.\nFaz o diagnóstico que eu te mostro como ela encaixa no seu atendimento hoje.`,
-  site: c => `${ola(c)} Com o site e o Google, a mãe que procura a sua especialidade na sua cidade te acha, e já chega sabendo como você trabalha.\nComeça pelo diagnóstico que eu te mostro o caminho, tá?`,
-  gestao: 'A gestão do Instagram hoje faz parte de um sistema maior aqui, sabe? Conteúdo que faz a mãe te querer, conversa que vira agenda e cliente que te indica. A gente já entregou conteúdo com mais de 1 milhão de alcance pra clientes do nicho.\nO diagnóstico mostra onde o seu Instagram entra nisso.',
-  boasVindas: c => `${ola(c)} Aqui é a Tati, da Movimento Digital 😊\nMe conta, o que você veio buscar?`,
+  app: 'Perfeito! Vou te explicar um pouquinho sobre ele. O app é o seu método no celular da mãe, sabe? Seu conteúdo, sua rotina e o acompanhamento, tudo com a sua marca, lá na App Store e no Google Play. Fica pronto em uns 20 dias.',
+  secretaria: 'Perfeito! Vou te explicar um pouquinho sobre ela. A secretária de IA atende as mães no seu WhatsApp, do jeitinho que você fala. Ela tira dúvida, explica os seus serviços e já agenda a consulta sozinha.',
+  site: 'Perfeito! Vou te explicar um pouquinho. Com o site e o Google, a mãe que procura a sua especialidade na sua cidade te acha, e já chega sabendo como você trabalha.',
+  gestao: 'Perfeito! Vou te explicar um pouquinho. A gestão do Instagram aqui faz parte de um sistema maior, sabe? Conteúdo que faz a mãe te querer, conversa que vira agenda e cliente que te indica. A gente já entregou conteúdo com mais de 1 milhão de alcance pra clientes do nicho.',
+  pedeDiagnostico: 'Se faz sentido pra você, clica aqui embaixo e responde o diagnóstico (uns 2 minutinhos). Assim que terminar, volta aqui e me manda RESPONDI, tá?',
+  boasVindas: c => `${ola(c)} Aqui é a Tati, da Movimento Digital 😊\nMe conta, o que você veio buscar? É só responder com o número 👇\n\n1️⃣ App com o seu método\n2️⃣ Secretária de IA\n3️⃣ Site e Google\n4️⃣ Gestão de Instagram\n5️⃣ Falar com a Tati`,
   humano: 'Combinado! Eu mesma te respondo aqui, tá? Se for mais fácil pra você, me chama no WhatsApp:',
   padrao: 'Recebi! Te respondo aqui assim que eu pegar o celular, tá? 😊',
   preco: 'Depende do que faz sentido pro seu momento, mas pra você ter uma ideia: diagnóstico a partir de R$ 497, secretária de IA a partir de R$ 2.500 de implantação + R$ 397/mês, app a partir de R$ 5.000 e site com Google a partir de R$ 2.500.\nO diagnóstico me mostra qual combinação resolve o seu caso, aí eu te passo certinho.',
@@ -65,8 +66,23 @@ const T = {
   lembrete: c => `${c.nome || 'Oii'}, passando aqui rapidinho! O link do diagnóstico continua aqui pra você. São uns 2 minutinhos, e depois é só me mandar RESPONDI aqui, tá?`
 };
 
-const AREAS = ['Sono', 'Amamentação', 'Pediatria', 'Fono', 'Outra'];
-const MENU = [['App', 'APP'], ['Secretária de IA', 'SECRETARIA'], ['Site e Google', 'SITE'], ['Gestão de Instagram', 'GESTAO'], ['Falar com a Tati', 'HUMANO']];
+const AREAS = ['Sono', 'Amamentação', 'Pediatria', 'Fono', 'Educação parental', 'Outra'];
+const MENU = [['1. App', 'APP'], ['2. Secretária de IA', 'SECRETARIA'], ['3. Site e Google', 'SITE'], ['4. Gestão Instagram', 'GESTAO'], ['5. Falar com a Tati', 'HUMANO']];
+const MENU_AREAS = AREAS.map((a, i) => [`${i + 1}. ${a}`.slice(0, 20), 'AREA_' + a]);
+const SERVICOS = ['APP', 'SECRETARIA', 'SITE', 'GESTAO'];
+const EXPLICA = { APP: T.app, SECRETARIA: T.secretaria, SITE: T.site, GESTAO: T.gestao };
+
+// a pessoa respondeu só com o número do menu que está aberto
+function numeroDoMenu(c, texto) {
+  const t = normalizar(texto);
+  if (c.etapa === 'AREA') { const a = AREAS.find(x => normalizar(x) === t); if (a) return 'AREA_' + a; }
+  const m = t.match(/^([1-9])(?:[\s.)!-].*)?$/);
+  if (!m) return null;
+  const n = Number(m[1]) - 1;
+  if (c.etapa === 'AREA') return AREAS[n] ? 'AREA_' + AREAS[n] : null;
+  if (c.etapa === 'MENU') return MENU[n]?.[1] || null;
+  return null;
+}
 
 // ---------- palavras-chave ----------
 const normalizar = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -170,7 +186,11 @@ async function mandarDiagnostico(env, c, introducao = T.diagnostico) {
   await texto(env, c.igsid, introducao);
   await comBotao(env, c.igsid, 'Diagnóstico IA Materna', 'Uns 2 minutinhos', 'Fazer o diagnóstico', linkDiagnostico(c.igsid));
   await marcar(env, c.igsid, { link_enviado_em: Date.now() });
-  if (!c.area) await comOpcoes(env, c.igsid, T.area, AREAS.map(a => [a, 'AREA_' + a]));
+}
+
+async function mostrarMenu(env, c) {
+  await marcar(env, c.igsid, { etapa: 'MENU' });
+  return comOpcoes(env, c.igsid, T.boasVindas(c), MENU);
 }
 
 async function mandarRaioX(env, c) {
@@ -195,10 +215,9 @@ async function responder(env, c, acao, novo) {
       await comBotao(env, c.igsid, 'Raio-X', 'Seu material em PDF', 'Abrir o PDF', PDF_RAIOX);
       return marcar(env, c.igsid, { precisa_humano: 1, pausado_ate: Date.now() + 72 * HORA });
     case 'RESPONDI': await texto(env, c.igsid, T.respondi); return marcar(env, c.igsid, { precisa_humano: 1, pausado_ate: Date.now() + 72 * HORA });
-    case 'APP': return mandarDiagnostico(env, c, T.app(c));
-    case 'SECRETARIA': return mandarDiagnostico(env, c, T.secretaria(c));
-    case 'SITE': return mandarDiagnostico(env, c, T.site(c));
-    case 'GESTAO': return mandarDiagnostico(env, c, T.gestao);
+    case 'APP': case 'SECRETARIA': case 'SITE': case 'GESTAO':
+      await marcar(env, c.igsid, { servico: acao, etapa: 'AREA' });
+      return comOpcoes(env, c.igsid, T.area, MENU_AREAS);
     case 'PRECO': return mandarDiagnostico(env, c, T.preco);
     case 'PRAZO': return mandarDiagnostico(env, c, T.prazo);
     case 'COMO': return comOpcoes(env, c.igsid, T.comoFunciona, [['Quero ver a minha', 'DIAGNOSTICO']]);
@@ -206,13 +225,17 @@ async function responder(env, c, acao, novo) {
     case 'PAGAMENTO': await texto(env, c.igsid, T.pagamento); return passarParaTati(env, c);
     case 'OUTRA_AREA': await texto(env, c.igsid, T.outraArea); return passarParaTati(env, c);
     case 'HUMANO': return passarParaTati(env, c);
-    case 'MENU': return comOpcoes(env, c.igsid, T.boasVindas(c), MENU);
+    case 'MENU': return mostrarMenu(env, c);
   }
   if (acao?.startsWith('AREA_')) {
     const area = acao.slice(5);
-    if (AREAS.includes(area)) { await marcar(env, c.igsid, { area }); return texto(env, c.igsid, T.areaOk); }
+    if (AREAS.includes(area)) {
+      await marcar(env, c.igsid, { area, etapa: null });
+      const servico = SERVICOS.includes(c.servico) ? c.servico : null;
+      return servico ? mandarDiagnostico(env, c, EXPLICA[servico] + '\n\n' + T.pedeDiagnostico) : mandarDiagnostico(env, c);
+    }
   }
-  if (novo) return comOpcoes(env, c.igsid, T.boasVindas(c), MENU);
+  if (novo) return mostrarMenu(env, c);
   await texto(env, c.igsid, T.padrao);
   return marcar(env, c.igsid, { precisa_humano: 1, pausado_ate: Date.now() + 24 * HORA });
 }
@@ -264,7 +287,7 @@ async function aoReceberMensagem(env, m, meuId) {
   if (escolha === 'HUMANO') return passarParaTati(env, c);
   // conversa com a Tati: o robô fica quieto, mas os botões que o próprio robô mandou continuam funcionando
   if (c.pausado_ate && c.pausado_ate > agora && !escolha) return;
-  const acao = escolha || intencao(m.message?.text);
+  const acao = escolha || numeroDoMenu(c, m.message?.text) || intencao(m.message?.text);
   if (!acao && !novo && !m.message?.text) return; // figurinha, áudio, foto: deixa para a Tati
   await responder(env, c, acao, novo);
 }

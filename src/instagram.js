@@ -56,8 +56,8 @@ const T = {
   outraArea: 'Nosso foco é o materno-infantil, mas a gente atende outras áreas também, sim! Me conta do seu negócio que eu te falo.',
   cases: 'Já entregamos apps como o "Mãe, e agora?" e o "Meu Prematuro", que tão lá nas lojas, e hoje são mais de 20 clientes ativas no nicho. Os feedbacks delas tão no destaque do perfil, dá uma olhada!',
   // Raio-X é isca do post: convite -> PDF -> no dia seguinte pergunta se abriu
-  raioXConvite: c => `Oiê${c?.nome ? ', ' + c.nome : ''}! Vi que você comentou Raio-X aqui no meu perfil 😊\nClica no botão abaixo pra receber o PDF e fazer o Raio-X trabalhar pra você 👇`,
-  raioXConviteTexto: c => `Oiê${c?.nome ? ', ' + c.nome : ''}! Vi que você comentou Raio-X aqui no meu perfil 😊\nMe responde PDF aqui que eu te mando o material, pra fazer o Raio-X trabalhar pra você 👇`,
+  raioXConvite: c => `Oiê${c?.nome ? ', ' + c.nome : ''}! Vi que você comentou Raio-X aqui no meu perfil 😊\nClica no botão abaixo pra receber o PDF e fazer a MUSE trabalhar pra você 👇`,
+  raioXConviteTexto: c => `Oiê${c?.nome ? ', ' + c.nome : ''}! Vi que você comentou Raio-X aqui no meu perfil 😊\nMe responde PDF aqui que eu te mando o material, pra fazer a MUSE trabalhar pra você 👇`,
   raioXPdf: 'Aqui tá o seu Raio-X 👇\nLá dentro tem tudo que você precisa fazer, tá?',
   raioXCheck: c => `${ola(c)} E aí, conseguiu abrir o PDF do Raio-X?`,
   raioXSim: 'Que ótimo! 🤍 E aí, como foi o resultado? Me conta aqui',

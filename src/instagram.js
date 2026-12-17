@@ -237,8 +237,15 @@ async function responder(env, c, acao, novo) {
     }
   }
   if (novo) return mostrarMenu(env, c);
-  await texto(env, c.igsid, T.padrao);
-  return marcar(env, c.igsid, { precisa_humano: 1, pausado_ate: Date.now() + 24 * HORA });
+}
+
+// a pessoa já tinha conversa no direct antes desta mensagem? (contato de antes do robô)
+async function jaConversava(env, igsid) {
+  for (const dono of [IG_ID, 'me']) {
+    const { ok, dados } = await meta(env, `/${dono}/conversations?platform=instagram&user_id=${igsid}&fields=messages.limit(3){id}`);
+    if (ok) return (dados.data?.[0]?.messages?.data?.length || 0) > 1;
+  }
+  return false; // não deu pra saber: trata como primeira conversa
 }
 
 // ---------- eventos ----------
@@ -273,7 +280,7 @@ async function aoReceberMensagem(env, m, meuId) {
   if (m.message?.is_echo) {
     const destino = m.recipient?.id;
     const c = destino && await env.DB.prepare('SELECT bot_em FROM ig_contatos WHERE igsid = ?').bind(destino).first();
-    if (c && (!c.bot_em || agora - c.bot_em > 15000)) await marcar(env, destino, { pausado_ate: agora + 24 * HORA });
+    if (c && (!c.bot_em || agora - c.bot_em > 15000)) await marcar(env, destino, { pausado_ate: agora + 7 * 24 * HORA });
     return;
   }
   const igsid = m.sender?.id;
@@ -288,9 +295,22 @@ async function aoReceberMensagem(env, m, meuId) {
   if (escolha === 'HUMANO') return passarParaTati(env, c);
   // conversa com a Tati: o robô fica quieto, mas os botões que o próprio robô mandou continuam funcionando
   if (c.pausado_ate && c.pausado_ate > agora && !escolha) return;
-  const acao = escolha || numeroDoMenu(c, m.message?.text) || intencao(m.message?.text);
-  if (!acao && !novo && !m.message?.text) return; // figurinha, áudio, foto: deixa para a Tati
-  await responder(env, c, acao, novo);
+  // quem já conversava com a Tati antes do robô não é "novo", mesmo sem estar na tabela
+  const primeiraConversa = novo && !(await jaConversava(env, igsid));
+  if (novo && !primeiraConversa) await marcar(env, igsid, { etapa: 'VETERANO' });
+  const texto_ = m.message?.text;
+  // conversa de quem já é conhecida: o robô só entra se a pessoa usar um botão/número do menu que ele acabou de mandar,
+  // ou mandar RESPONDI / pedir o PDF. Fora isso, fica quieto e deixa a conversa com a Tati.
+  const emFluxo = ['MENU', 'AREA'].includes(c.etapa) && c.bot_em && agora - c.bot_em < 24 * HORA;
+  let acao = escolha || numeroDoMenu(c, texto_);
+  if (!acao) {
+    const i = intencao(texto_);
+    if (primeiraConversa) acao = i;
+    else if (['RESPONDI', 'RAIOX'].includes(i)) acao = i;
+    else if (emFluxo && i && i !== 'MENU') acao = i;
+  }
+  if (!acao && !primeiraConversa) return;
+  await responder(env, c, acao, primeiraConversa);
 }
 
 export async function webhook(req, env) {
